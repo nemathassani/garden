@@ -1,0 +1,31 @@
+﻿name: Daily Green
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Configure git
+        run: |
+          git config user.name "${{ secrets.GIT_NAME || 'nemathassani' }}"
+          git config user.email "${{ secrets.GIT_EMAIL || '136455791+nemathassani@users.noreply.github.com' }}"
+
+      - name: Random commits
+        run: bash scripts/commit.sh
+
+      - name: Push
+        run: |
+          git pull --rebase origin HEAD || true
+          git push
